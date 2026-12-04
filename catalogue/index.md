@@ -141,3 +141,7 @@ One line per dataset. For full details, follow the link.
 | [lake.ons_population_estimates_syoa](gov-etl/lake/ons_population_estimates_syoa.md) | Population per area, mid-year, sex and single year of age, with the Reception entry year, mid-2011 onwards |
 | [ons_births](gov-etl/ons_births.md) | ONS live births by mother's area of residence as published: LSOA, MSOA and LA, mid-year and calendar year |
 | [lake.ons_births](gov-etl/lake/ons_births.md) | Live births per area and period, 2011 LSOAs bridged onto 2021 LSOAs where exact, with the Reception entry year |
+| [dfe_school_capacity](gov-etl/dfe_school_capacity.md) | DfE school capacity (SCAP) as published: school capacity and pupils on roll from 2009/10, LA pupil forecasts by planning area, every vintage from 2013 |
+| [lake.dfe_school_capacity](gov-etl/lake/dfe_school_capacity.md) | Net capacity, pupils on roll and unfilled places, one row per school and SCAP year, 2009/10 onwards |
+| [lake.dfe_school_capacity_forecasts](gov-etl/lake/dfe_school_capacity_forecasts.md) | LA pupil forecasts by planning area, year group, vintage and year forecast, with the outturn alongside |
+| [lake.dfe_school_planning_areas](gov-etl/lake/dfe_school_planning_areas.md) | Each school's SCAP planning areas per year, 2009/10 onwards |

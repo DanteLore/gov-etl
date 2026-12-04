@@ -2,7 +2,7 @@
 
 Datasets produced by the [gov-etl](https://github.com/dantelore/gov-etl) pipeline. Open government data from UK public bodies — ONS, OS, HM Land Registry, Environment Agency, DfT, VOA, and others. All datasets are public and licensed under the Open Government Licence unless noted otherwise in the individual entry.
 
-All datasets land in S3 under `s3://dantelore.data.incoming/` and are queryable via Athena (`incoming` database). Modelled tables (`dfe_school_applications_offers`, `dfe_school_census`, `dfe_school_census_year_groups`, `ons_population_estimates_syoa`, `ons_births`) are under `s3://dantelore.data.lake/` (`lake` database), documented in `lake/`; their loader rebuilds them.
+All datasets land in S3 under `s3://dantelore.data.incoming/` and are queryable via Athena (`incoming` database). Modelled tables (`dfe_school_applications_offers`, `dfe_school_census`, `dfe_school_census_year_groups`, `ons_population_estimates_syoa`, `ons_births`, `dfe_school_capacity`, `dfe_school_capacity_forecasts`, `dfe_school_planning_areas`) are under `s3://dantelore.data.lake/` (`lake` database), documented in `lake/`; their loader rebuilds them.
 
 ## Load cadence
 
@@ -67,6 +67,10 @@ Coordinate columns are `x_coordinate` (easting) and `y_coordinate` (northing) in
 | [lake.ons_population_estimates_syoa](lake/ons_population_estimates_syoa.md) | `lake.ons_population_estimates_syoa` | Population per LSOA, MSOA and LA, mid-year, sex and single year of age, with the Reception entry year, mid-2011 onwards |
 | [ons_births](ons_births.md) | `incoming.ons_births` | ONS live births by mother's area of residence as published: LSOA, MSOA and LA, mid-year (July-June) 1992/93 onwards and calendar year 2013 onwards |
 | [lake.ons_births](lake/ons_births.md) | `lake.ons_births` | Live births per LSOA, MSOA and LA and period, with 2011 LSOAs bridged onto 2021 LSOAs where exact and the Reception entry year |
+| [dfe_school_capacity](dfe_school_capacity.md) | `incoming.dfe_school_capacity_school`, `_la`, `_forecasts` | DfE school capacity (SCAP, May survey) as published: every school's net capacity and pupils on roll from 2009/10, and LA pupil forecasts by planning area, every vintage from 2013 |
+| [lake.dfe_school_capacity](lake/dfe_school_capacity.md) | `lake.dfe_school_capacity` | Net capacity, pupils on roll and unfilled places, one row per school and SCAP year, 2009/10 onwards |
+| [lake.dfe_school_capacity_forecasts](lake/dfe_school_capacity_forecasts.md) | `lake.dfe_school_capacity_forecasts` | LA pupil forecasts by planning area/LA, phase, NC year group, vintage and year forecast, with the outturn alongside, vintages 2013 onwards |
+| [lake.dfe_school_planning_areas](lake/dfe_school_planning_areas.md) | `lake.dfe_school_planning_areas` | Each school's primary and secondary planning area (code and name), per SCAP year, 2009/10 onwards |
 | [pct](pct.md) | `incoming.pct_commute_zones`, `_commute_od`, `_school_zones`, `_schools`, `_route_network` | Propensity to Cycle Tool: cycling now (2011) and under scenarios, by area, home-work pair, school and road segment |
 | [osm](osm.md) | `incoming.osm_paths`, `incoming.osm_points` | OpenStreetMap roads and paths (6.6M ways) with cycling tags and node IDs, plus crossings, barriers and cycle parking, England |
 | [osm_path_gradients](osm_path_gradients.md) | `incoming.osm_path_gradients` | Climb and steepest 50 m of every road and path where the 1m lidar is loaded |
@@ -131,6 +135,10 @@ Lambdas that load several tables are split evenly between them; a model Lambda i
 | [ons_population_estimates_syoa](lake/ons_population_estimates_syoa.md) | lake | $0.004 |
 | [ons_births](ons_births.md) | incoming | $0.005 |
 | [ons_births](lake/ons_births.md) | lake | <$0.001 |
-| **Total** | | **$0.48** |
+| [dfe_school_capacity](dfe_school_capacity.md) | incoming | $0.013 |
+| [dfe_school_capacity](lake/dfe_school_capacity.md) | lake | <$0.001 |
+| [dfe_school_capacity_forecasts](lake/dfe_school_capacity_forecasts.md) | lake | <$0.001 |
+| [dfe_school_planning_areas](lake/dfe_school_planning_areas.md) | lake | <$0.001 |
+| **Total** | | **$0.49** |
 
-The datasets added on 2026-11-12 and 2026-11-13 (from `stats19` down) were measured on those days; `dfe_school_applications_offers`, `dfe_school_census`, `ons_population_estimates` and `ons_births` on 2026-12-04.
+The datasets added on 2026-11-12 and 2026-11-13 (from `stats19` down) were measured on those days; `dfe_school_applications_offers`, `dfe_school_census`, `ons_population_estimates`, `ons_births` and `dfe_school_capacity` on 2026-12-04.
