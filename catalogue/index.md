@@ -134,3 +134,6 @@ One line per dataset. For full details, follow the link.
 | [osm_path_gradients](gov-etl/osm_path_gradients.md) | Gradients of OpenStreetMap roads and paths from the EA 1m lidar (West Berkshire and one London tile) |
 | [dfe_school_applications_offers](gov-etl/dfe_school_applications_offers.md) | DfE school applications and offers as published: preferences and offers for every state school in England, and by LA, 2014 onwards |
 | [lake.dfe_school_applications_offers](gov-etl/lake/dfe_school_applications_offers.md) | Preferences (1st/2nd/3rd/any) and offers by rank, one row per school, phase and admission year, 2014 onwards |
+| [dfe_school_census](gov-etl/dfe_school_census.md) | DfE January school census as published: every school in England, January 2012 onwards |
+| [lake.dfe_school_census](gov-etl/lake/dfe_school_census.md) | School census totals (headcount, FTE, FSM, EAL, ethnicity), one row per school and year, 2012 onwards |
+| [lake.dfe_school_census_year_groups](gov-etl/lake/dfe_school_census_year_groups.md) | Pupils by school, year and NC year group, with the cohort's Reception entry year, 2012 onwards |
