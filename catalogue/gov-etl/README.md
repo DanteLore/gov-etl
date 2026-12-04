@@ -2,7 +2,7 @@
 
 Datasets produced by the [gov-etl](https://github.com/dantelore/gov-etl) pipeline. Open government data from UK public bodies — ONS, OS, HM Land Registry, Environment Agency, DfT, VOA, and others. All datasets are public and licensed under the Open Government Licence unless noted otherwise in the individual entry.
 
-All datasets land in S3 under `s3://dantelore.data.incoming/` and are queryable via Athena (`incoming` database). Modelled tables (`dfe_school_applications_offers`, `dfe_school_census`, `dfe_school_census_year_groups`) are under `s3://dantelore.data.lake/` (`lake` database), documented in `lake/`; their loader rebuilds them.
+All datasets land in S3 under `s3://dantelore.data.incoming/` and are queryable via Athena (`incoming` database). Modelled tables (`dfe_school_applications_offers`, `dfe_school_census`, `dfe_school_census_year_groups`, `ons_population_estimates_syoa`, `ons_births`) are under `s3://dantelore.data.lake/` (`lake` database), documented in `lake/`; their loader rebuilds them.
 
 ## Load cadence
 
@@ -63,6 +63,10 @@ Coordinate columns are `x_coordinate` (easting) and `y_coordinate` (northing) in
 | [dfe_school_census](dfe_school_census.md) | `incoming.dfe_school_census_values`, `incoming.dfe_school_census_la_year_groups` | DfE January school census as published: every school in England, every published value, January 2012 onwards |
 | [lake.dfe_school_census](lake/dfe_school_census.md) | `lake.dfe_school_census` | Headcount, FTE, FSM, EAL and ethnicity, one row per school and January census, 2012 onwards |
 | [lake.dfe_school_census_year_groups](lake/dfe_school_census_year_groups.md) | `lake.dfe_school_census_year_groups` | Headcount by NC year group, one row per school, census and year group, with the cohort's Reception entry year, 2012 onwards |
+| [ons_population_estimates](ons_population_estimates.md) | `incoming.ons_population_estimates_syoa` | ONS mid-year population estimates by single year of age and sex as published: LSOA and MSOA (2021 boundaries) and LA, mid-2011 onwards |
+| [lake.ons_population_estimates_syoa](lake/ons_population_estimates_syoa.md) | `lake.ons_population_estimates_syoa` | Population per LSOA, MSOA and LA, mid-year, sex and single year of age, with the Reception entry year, mid-2011 onwards |
+| [ons_births](ons_births.md) | `incoming.ons_births` | ONS live births by mother's area of residence as published: LSOA, MSOA and LA, mid-year (July-June) 1992/93 onwards and calendar year 2013 onwards |
+| [lake.ons_births](lake/ons_births.md) | `lake.ons_births` | Live births per LSOA, MSOA and LA and period, with 2011 LSOAs bridged onto 2021 LSOAs where exact and the Reception entry year |
 | [pct](pct.md) | `incoming.pct_commute_zones`, `_commute_od`, `_school_zones`, `_schools`, `_route_network` | Propensity to Cycle Tool: cycling now (2011) and under scenarios, by area, home-work pair, school and road segment |
 | [osm](osm.md) | `incoming.osm_paths`, `incoming.osm_points` | OpenStreetMap roads and paths (6.6M ways) with cycling tags and node IDs, plus crossings, barriers and cycle parking, England |
 | [osm_path_gradients](osm_path_gradients.md) | `incoming.osm_path_gradients` | Climb and steepest 50 m of every road and path where the 1m lidar is loaded |
@@ -123,6 +127,10 @@ Lambdas that load several tables are split evenly between them; a model Lambda i
 | [dfe_school_census](dfe_school_census.md) | incoming | $0.014 |
 | [dfe_school_census](lake/dfe_school_census.md) | lake | <$0.001 |
 | [dfe_school_census_year_groups](lake/dfe_school_census_year_groups.md) | lake | $0.002 |
-| **Total** | | **$0.45** |
+| [ons_population_estimates](ons_population_estimates.md) | incoming | $0.016 |
+| [ons_population_estimates_syoa](lake/ons_population_estimates_syoa.md) | lake | $0.004 |
+| [ons_births](ons_births.md) | incoming | $0.005 |
+| [ons_births](lake/ons_births.md) | lake | <$0.001 |
+| **Total** | | **$0.48** |
 
-The datasets added on 2026-11-12 and 2026-11-13 (from `stats19` down) were measured on those days; `dfe_school_applications_offers` and `dfe_school_census` on 2026-12-04.
+The datasets added on 2026-11-12 and 2026-11-13 (from `stats19` down) were measured on those days; `dfe_school_applications_offers`, `dfe_school_census`, `ons_population_estimates` and `ons_births` on 2026-12-04.

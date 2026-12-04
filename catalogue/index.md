@@ -137,3 +137,7 @@ One line per dataset. For full details, follow the link.
 | [dfe_school_census](gov-etl/dfe_school_census.md) | DfE January school census as published: every school in England, January 2012 onwards |
 | [lake.dfe_school_census](gov-etl/lake/dfe_school_census.md) | School census totals (headcount, FTE, FSM, EAL, ethnicity), one row per school and year, 2012 onwards |
 | [lake.dfe_school_census_year_groups](gov-etl/lake/dfe_school_census_year_groups.md) | Pupils by school, year and NC year group, with the cohort's Reception entry year, 2012 onwards |
+| [ons_population_estimates](gov-etl/ons_population_estimates.md) | ONS population estimates by single year of age and sex as published: LSOA, MSOA (2021 boundaries) and LA, mid-2011 onwards |
+| [lake.ons_population_estimates_syoa](gov-etl/lake/ons_population_estimates_syoa.md) | Population per area, mid-year, sex and single year of age, with the Reception entry year, mid-2011 onwards |
+| [ons_births](gov-etl/ons_births.md) | ONS live births by mother's area of residence as published: LSOA, MSOA and LA, mid-year and calendar year |
+| [lake.ons_births](gov-etl/lake/ons_births.md) | Live births per area and period, 2011 LSOAs bridged onto 2021 LSOAs where exact, with the Reception entry year |
