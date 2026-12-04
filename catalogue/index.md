@@ -145,3 +145,11 @@ One line per dataset. For full details, follow the link.
 | [lake.dfe_school_capacity](gov-etl/lake/dfe_school_capacity.md) | Net capacity, pupils on roll and unfilled places, one row per school and SCAP year, 2009/10 onwards |
 | [lake.dfe_school_capacity_forecasts](gov-etl/lake/dfe_school_capacity_forecasts.md) | LA pupil forecasts by planning area, year group, vintage and year forecast, with the outturn alongside |
 | [lake.dfe_school_planning_areas](gov-etl/lake/dfe_school_planning_areas.md) | Each school's SCAP planning areas per year, 2009/10 onwards |
+| [gias](gov-etl/gias.md) | DfE Get Information About Schools as published: every establishment and the links between URNs, one snapshot per load |
+| [lake.gias_establishments](gov-etl/lake/gias_establishments.md) | One row per URN (latest GIAS snapshot): type, status, open/close dates, capacity, trust, postcode, coordinates |
+| [lake.gias_links](gov-etl/lake/gias_links.md) | Predecessor/successor/merger links between URNs |
+| [lake.gias_school_lineage](gov-etl/lake/gias_school_lineage.md) | URN to a stable school lineage id across academy conversion and re-brokering |
+| [ofsted_inspections](gov-etl/ofsted_inspections.md) | Ofsted state-funded school inspections management information as published, every file since 2005 |
+| [lake.ofsted_inspections](gov-etl/lake/ofsted_inspections.md) | One row per Ofsted inspection since September 2005, judgements as published per grading scheme |
+| [dfe_sen_schools](gov-etl/dfe_sen_schools.md) | DfE special educational needs in England, school-level files as published, January 2011 onwards |
+| [lake.dfe_sen_schools](gov-etl/lake/dfe_sen_schools.md) | SEN support and statements/EHC plans by school and January census, with primary need |

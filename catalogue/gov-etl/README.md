@@ -2,7 +2,7 @@
 
 Datasets produced by the [gov-etl](https://github.com/dantelore/gov-etl) pipeline. Open government data from UK public bodies — ONS, OS, HM Land Registry, Environment Agency, DfT, VOA, and others. All datasets are public and licensed under the Open Government Licence unless noted otherwise in the individual entry.
 
-All datasets land in S3 under `s3://dantelore.data.incoming/` and are queryable via Athena (`incoming` database). Modelled tables (`dfe_school_applications_offers`, `dfe_school_census`, `dfe_school_census_year_groups`, `ons_population_estimates_syoa`, `ons_births`, `dfe_school_capacity`, `dfe_school_capacity_forecasts`, `dfe_school_planning_areas`) are under `s3://dantelore.data.lake/` (`lake` database), documented in `lake/`; their loader rebuilds them.
+All datasets land in S3 under `s3://dantelore.data.incoming/` and are queryable via Athena (`incoming` database). Modelled tables (`dfe_school_applications_offers`, `dfe_school_census`, `dfe_school_census_year_groups`, `ons_population_estimates_syoa`, `ons_births`, `dfe_school_capacity`, `dfe_school_capacity_forecasts`, `dfe_school_planning_areas`, `gias_establishments`, `gias_links`, `gias_school_lineage`, `ofsted_inspections`, `dfe_sen_schools`) are under `s3://dantelore.data.lake/` (`lake` database), documented in `lake/`; their loader rebuilds them.
 
 ## Load cadence
 
@@ -71,6 +71,14 @@ Coordinate columns are `x_coordinate` (easting) and `y_coordinate` (northing) in
 | [lake.dfe_school_capacity](lake/dfe_school_capacity.md) | `lake.dfe_school_capacity` | Net capacity, pupils on roll and unfilled places, one row per school and SCAP year, 2009/10 onwards |
 | [lake.dfe_school_capacity_forecasts](lake/dfe_school_capacity_forecasts.md) | `lake.dfe_school_capacity_forecasts` | LA pupil forecasts by planning area/LA, phase, NC year group, vintage and year forecast, with the outturn alongside, vintages 2013 onwards |
 | [lake.dfe_school_planning_areas](lake/dfe_school_planning_areas.md) | `lake.dfe_school_planning_areas` | Each school's primary and secondary planning area (code and name), per SCAP year, 2009/10 onwards |
+| [gias](gias.md) | `incoming.gias_establishments`, `incoming.gias_links` | DfE Get Information About Schools as published: every establishment (open and closed) and the links between URNs, one snapshot per load |
+| [lake.gias_establishments](lake/gias_establishments.md) | `lake.gias_establishments` | One row per URN, latest snapshot: type, status, open/close dates, phase, capacity, trust, postcode, coordinates |
+| [lake.gias_links](lake/gias_links.md) | `lake.gias_links` | Predecessor/successor/merger links between URNs, latest snapshot |
+| [lake.gias_school_lineage](lake/gias_school_lineage.md) | `lake.gias_school_lineage` | URN to a stable school lineage id across academy conversion and re-brokering |
+| [ofsted_inspections](ofsted_inspections.md) | `incoming.ofsted_inspections_values` | Ofsted state-funded school inspections management information as published, long, every file since 2005 |
+| [lake.ofsted_inspections](lake/ofsted_inspections.md) | `lake.ofsted_inspections` | One row per inspection since September 2005, each grading scheme's judgements as published |
+| [dfe_sen_schools](dfe_sen_schools.md) | `incoming.dfe_sen_schools_values` | DfE special educational needs in England, school-level files as published, January 2011 onwards |
+| [lake.dfe_sen_schools](lake/dfe_sen_schools.md) | `lake.dfe_sen_schools` | SEN support and statements/EHC plans by school and January census, with primary need, 2011 onwards |
 | [pct](pct.md) | `incoming.pct_commute_zones`, `_commute_od`, `_school_zones`, `_schools`, `_route_network` | Propensity to Cycle Tool: cycling now (2011) and under scenarios, by area, home-work pair, school and road segment |
 | [osm](osm.md) | `incoming.osm_paths`, `incoming.osm_points` | OpenStreetMap roads and paths (6.6M ways) with cycling tags and node IDs, plus crossings, barriers and cycle parking, England |
 | [osm_path_gradients](osm_path_gradients.md) | `incoming.osm_path_gradients` | Climb and steepest 50 m of every road and path where the 1m lidar is loaded |
@@ -139,6 +147,14 @@ Lambdas that load several tables are split evenly between them; a model Lambda i
 | [dfe_school_capacity](lake/dfe_school_capacity.md) | lake | <$0.001 |
 | [dfe_school_capacity_forecasts](lake/dfe_school_capacity_forecasts.md) | lake | <$0.001 |
 | [dfe_school_planning_areas](lake/dfe_school_planning_areas.md) | lake | <$0.001 |
-| **Total** | | **$0.49** |
+| [gias](gias.md) | incoming | $0.002 |
+| [gias_establishments](lake/gias_establishments.md) | lake | <$0.001 |
+| [gias_links](lake/gias_links.md) | lake | <$0.001 |
+| [gias_school_lineage](lake/gias_school_lineage.md) | lake | <$0.001 |
+| [ofsted_inspections](ofsted_inspections.md) | incoming | $0.006 |
+| [ofsted_inspections](lake/ofsted_inspections.md) | lake | <$0.001 |
+| [dfe_sen_schools](dfe_sen_schools.md) | incoming | $0.003 |
+| [dfe_sen_schools](lake/dfe_sen_schools.md) | lake | <$0.001 |
+| **Total** | | **$0.50** |
 
-The datasets added on 2026-11-12 and 2026-11-13 (from `stats19` down) were measured on those days; `dfe_school_applications_offers`, `dfe_school_census`, `ons_population_estimates`, `ons_births` and `dfe_school_capacity` on 2026-12-04.
+The datasets added on 2026-11-12 and 2026-11-13 (from `stats19` down) were measured on those days; `dfe_school_applications_offers`, `dfe_school_census`, `ons_population_estimates`, `ons_births`, `dfe_school_capacity`, `gias`, `ofsted_inspections` and `dfe_sen_schools` on 2026-12-04.
