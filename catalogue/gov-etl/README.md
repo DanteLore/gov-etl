@@ -2,7 +2,7 @@
 
 Datasets produced by the [gov-etl](https://github.com/dantelore/gov-etl) pipeline. Open government data from UK public bodies — ONS, OS, HM Land Registry, Environment Agency, DfT, VOA, and others. All datasets are public and licensed under the Open Government Licence unless noted otherwise in the individual entry.
 
-All datasets land in S3 under `s3://dantelore.data.incoming/` and are queryable via Athena (`incoming` database). Modelled tables (`dfe_school_applications_offers`, `dfe_school_census`, `dfe_school_census_year_groups`, `ons_population_estimates_syoa`, `ons_births`, `dfe_school_capacity`, `dfe_school_capacity_forecasts`, `dfe_school_planning_areas`, `gias_establishments`, `gias_links`, `gias_school_lineage`, `ofsted_inspections`, `dfe_sen_schools`) are under `s3://dantelore.data.lake/` (`lake` database), documented in `lake/`; their loader rebuilds them.
+All datasets land in S3 under `s3://dantelore.data.incoming/` and are queryable via Athena (`incoming` database). Modelled tables (`dfe_school_applications_offers`, `dfe_school_census`, `dfe_school_census_year_groups`, `ons_population_estimates_syoa`, `ons_births`, `dfe_school_capacity`, `dfe_school_capacity_forecasts`, `dfe_school_planning_areas`, `gias_establishments`, `gias_links`, `gias_school_lineage`, `ofsted_inspections`, `dfe_sen_schools`, `parent_view_responses`, `parent_view_schools`, `dfe_ks2_schools`) are under `s3://dantelore.data.lake/` (`lake` database), documented in `lake/`; their loader rebuilds them.
 
 ## Load cadence
 
@@ -79,6 +79,11 @@ Coordinate columns are `x_coordinate` (easting) and `y_coordinate` (northing) in
 | [lake.ofsted_inspections](lake/ofsted_inspections.md) | `lake.ofsted_inspections` | One row per inspection since September 2005, each grading scheme's judgements as published |
 | [dfe_sen_schools](dfe_sen_schools.md) | `incoming.dfe_sen_schools_values` | DfE special educational needs in England, school-level files as published, January 2011 onwards |
 | [lake.dfe_sen_schools](lake/dfe_sen_schools.md) | `lake.dfe_sen_schools` | SEN support and statements/EHC plans by school and January census, with primary need, 2011 onwards |
+| [ofsted_parent_view](ofsted_parent_view.md) | `incoming.ofsted_parent_view_values` | Ofsted Parent View management information, every file since 2014/15; school-level answers as published from January 2018 |
+| [lake.parent_view_responses](lake/parent_view_responses.md) | `lake.parent_view_responses` | Parent View: % of submissions per answer, by school, period, question and option, 2018 onwards |
+| [lake.parent_view_schools](lake/parent_view_schools.md) | `lake.parent_view_schools` | Parent View by school and period: submissions, % recommend, % happy, % safe |
+| [dfe_ks2_schools](dfe_ks2_schools.md) | `incoming.dfe_ks2_schools_values` | DfE key stage 2 attainment by school (EES performance and school information data sets) as published |
+| [lake.dfe_ks2_schools](lake/dfe_ks2_schools.md) | `lake.dfe_ks2_schools` | KS2 results by school and year, 2023-2025: RWM expected/higher, progress (2023), disadvantaged pupils |
 | [pct](pct.md) | `incoming.pct_commute_zones`, `_commute_od`, `_school_zones`, `_schools`, `_route_network` | Propensity to Cycle Tool: cycling now (2011) and under scenarios, by area, home-work pair, school and road segment |
 | [osm](osm.md) | `incoming.osm_paths`, `incoming.osm_points` | OpenStreetMap roads and paths (6.6M ways) with cycling tags and node IDs, plus crossings, barriers and cycle parking, England |
 | [osm_path_gradients](osm_path_gradients.md) | `incoming.osm_path_gradients` | Climb and steepest 50 m of every road and path where the 1m lidar is loaded |
@@ -155,6 +160,11 @@ Lambdas that load several tables are split evenly between them; a model Lambda i
 | [ofsted_inspections](lake/ofsted_inspections.md) | lake | <$0.001 |
 | [dfe_sen_schools](dfe_sen_schools.md) | incoming | $0.003 |
 | [dfe_sen_schools](lake/dfe_sen_schools.md) | lake | <$0.001 |
-| **Total** | | **$0.50** |
+| [ofsted_parent_view](ofsted_parent_view.md) | incoming | $0.003 |
+| [parent_view_responses](lake/parent_view_responses.md) | lake | $0.001 |
+| [parent_view_schools](lake/parent_view_schools.md) | lake | <$0.001 |
+| [dfe_ks2_schools](dfe_ks2_schools.md) | incoming | $0.001 |
+| [dfe_ks2_schools](lake/dfe_ks2_schools.md) | lake | <$0.001 |
+| **Total** | | **$0.51** |
 
-The datasets added on 2026-11-12 and 2026-11-13 (from `stats19` down) were measured on those days; `dfe_school_applications_offers`, `dfe_school_census`, `ons_population_estimates`, `ons_births`, `dfe_school_capacity`, `gias`, `ofsted_inspections` and `dfe_sen_schools` on 2026-12-04.
+The datasets added on 2026-11-12 and 2026-11-13 (from `stats19` down) were measured on those days; `dfe_school_applications_offers`, `dfe_school_census`, `ons_population_estimates`, `ons_births`, `dfe_school_capacity`, `gias`, `ofsted_inspections`, `dfe_sen_schools`, `ofsted_parent_view` and `dfe_ks2_schools` on 2026-12-04.

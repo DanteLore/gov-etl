@@ -153,3 +153,8 @@ One line per dataset. For full details, follow the link.
 | [lake.ofsted_inspections](gov-etl/lake/ofsted_inspections.md) | One row per Ofsted inspection since September 2005, judgements as published per grading scheme |
 | [dfe_sen_schools](gov-etl/dfe_sen_schools.md) | DfE special educational needs in England, school-level files as published, January 2011 onwards |
 | [lake.dfe_sen_schools](gov-etl/lake/dfe_sen_schools.md) | SEN support and statements/EHC plans by school and January census, with primary need |
+| [ofsted_parent_view](gov-etl/ofsted_parent_view.md) | Ofsted Parent View management information, every file since 2014/15; school-level answers from January 2018 |
+| [lake.parent_view_responses](gov-etl/lake/parent_view_responses.md) | Parent View answers by school, period, question and option |
+| [lake.parent_view_schools](gov-etl/lake/parent_view_schools.md) | Parent View by school and period: submissions, % recommend, % happy, % safe |
+| [dfe_ks2_schools](gov-etl/dfe_ks2_schools.md) | DfE key stage 2 attainment by school, EES data sets as published |
+| [lake.dfe_ks2_schools](gov-etl/lake/dfe_ks2_schools.md) | KS2 results by school and year, 2023-2025 |
