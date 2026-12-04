@@ -73,6 +73,40 @@ def query_athena(sql, database, results_bucket, wait_seconds=60):
     ]
 
 
+def delete_folder_from_s3(s3_bucket, folder_key):
+    print(f"Deleting all files in S3://{s3_bucket}/{folder_key}")
+    s3 = boto3.client('s3')
+    paginator = s3.get_paginator('list_objects_v2')
+    for page in paginator.paginate(Bucket=s3_bucket, Prefix=folder_key):
+        keys = [{'Key': obj['Key']} for obj in page.get('Contents', [])]
+        if keys:
+            s3.delete_objects(Bucket=s3_bucket, Delete={'Objects': keys})
+
+
+def run_athena_statement(sql, database, results_bucket, wait_seconds=240):
+    """Run a statement (e.g. INSERT INTO) and wait for it. Raises on failure or timeout."""
+    athena = boto3.client('athena')
+
+    query_start = athena.start_query_execution(
+        QueryString=sql,
+        QueryExecutionContext={'Database': database},
+        ResultConfiguration={'OutputLocation': f"s3://{results_bucket}/Unsaved/"}
+    )
+    execution_id = query_start['QueryExecutionId']
+
+    for _ in range(wait_seconds):
+        execution = athena.get_query_execution(QueryExecutionId=execution_id)['QueryExecution']
+        state = execution['Status']['State']
+        if state in ('FAILED', 'CANCELLED'):
+            raise Exception(f"Athena {state}: {execution['Status'].get('StateChangeReason')}")
+        elif state == 'SUCCEEDED':
+            scanned_mb = execution['Statistics'].get('DataScannedInBytes', 0) / 1e6
+            print(f"Query succeeded ({scanned_mb:.1f} MB scanned)")
+            return
+        sleep(1)
+
+    raise Exception(f"Query timed out after {wait_seconds} seconds")
+
 def add_glue_partition_for(year, month, day, table, database, results_bucket):
     sql = f"ALTER TABLE {table} ADD IF NOT EXISTS PARTITION (year='{year}', month='{month}', day='{day}')"
     _execute_athena_command(sql, database, results_bucket)

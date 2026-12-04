@@ -2,7 +2,7 @@
 
 Datasets produced by the [gov-etl](https://github.com/dantelore/gov-etl) pipeline. Open government data from UK public bodies — ONS, OS, HM Land Registry, Environment Agency, DfT, VOA, and others. All datasets are public and licensed under the Open Government Licence unless noted otherwise in the individual entry.
 
-All datasets land in S3 under `s3://dantelore.data.incoming/` and are queryable via Athena (`incoming` database).
+All datasets land in S3 under `s3://dantelore.data.incoming/` and are queryable via Athena (`incoming` database). Modelled tables (so far only `dfe_school_applications_offers`) are under `s3://dantelore.data.lake/` (`lake` database), documented in `lake/`; their loader rebuilds them.
 
 ## Load cadence
 
@@ -58,6 +58,8 @@ Coordinate columns are `x_coordinate` (easting) and `y_coordinate` (northing) in
 | [nomis_census_2011_travel](nomis_census_2011_travel.md) | `incoming.nomis_census_2011_travel_method`, `_commute_flows` | Census 2011 method of travel to work (OA to local authority) and home-to-work flows by method (MSOA, local authority) |
 | [ons_census_area_lookup_2011_2021](ons_census_area_lookup_2011_2021.md) | `incoming.ons_census_area_lookup_2011_2021` | How 2011 output areas, LSOAs and MSOAs map to 2021 ones |
 | [dft_national_travel_survey](dft_national_travel_survey.md) | `incoming.dft_nts_tables`, `incoming.dft_ntas_responses` | Every National Travel Survey table, and National Travel Attitudes Study waves 7–10 |
+| [dfe_school_applications_offers](dfe_school_applications_offers.md) | `incoming.dfe_school_applications_offers`, `incoming.dfe_applications_offers_la` | DfE school applications and offers as published: every state school in England (and by LA), 2014 onwards |
+| [lake.dfe_school_applications_offers](lake/dfe_school_applications_offers.md) | `lake.dfe_school_applications_offers` | Times each school was named 1st/2nd/3rd/any preference and offers by rank, one row per school, phase and admission year, 2014 onwards |
 | [pct](pct.md) | `incoming.pct_commute_zones`, `_commute_od`, `_school_zones`, `_schools`, `_route_network` | Propensity to Cycle Tool: cycling now (2011) and under scenarios, by area, home-work pair, school and road segment |
 | [osm](osm.md) | `incoming.osm_paths`, `incoming.osm_points` | OpenStreetMap roads and paths (6.6M ways) with cycling tags and node IDs, plus crossings, barriers and cycle parking, England |
 | [osm_path_gradients](osm_path_gradients.md) | `incoming.osm_path_gradients` | Climb and steepest 50 m of every road and path where the 1m lidar is loaded |
@@ -113,6 +115,8 @@ Lambdas that load several tables are split evenly between them; a model Lambda i
 | [pct](pct.md) | incoming | $0.006 |
 | [osm](osm.md) | incoming | $0.029 |
 | [osm_path_gradients](osm_path_gradients.md) | incoming | <$0.001 |
+| [dfe_school_applications_offers](dfe_school_applications_offers.md) | incoming | $0.002 |
+| [dfe_school_applications_offers](lake/dfe_school_applications_offers.md) | lake | <$0.001 |
 | **Total** | | **$0.43** |
 
-The datasets added on 2026-11-12 and 2026-11-13 (from `stats19` down) were measured on those days.
+The datasets added on 2026-11-12 and 2026-11-13 (from `stats19` down) were measured on those days; `dfe_school_applications_offers` on 2026-12-04.
