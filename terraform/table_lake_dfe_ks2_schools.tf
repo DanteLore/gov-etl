@@ -1,7 +1,7 @@
 resource "aws_glue_catalog_table" "lake_dfe_ks2_schools" {
   database_name = "lake"
   name          = "dfe_ks2_schools"
-  description   = "DfE key stage 2 results by school: one row per school x KS2 year (2023-2025), RWM expected/higher %, progress, disadvantaged pupils"
+  description   = "DfE key stage 2 results by school: one row per school x KS2 year (2023-2026), RWM expected/higher %, progress, disadvantaged pupils"
 
   table_type = "EXTERNAL_TABLE"
 

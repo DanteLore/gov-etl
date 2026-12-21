@@ -8,7 +8,8 @@
 -- KS2 results) have no row. Named measures are
 -- typed; a value published as a code (c suppressed, u low reliability, x, SUPP, low ...) is null, never zero, with
 -- the code in suppression_codes. Values published as z (not applicable) were left out at load, so they are null with
--- no code: e.g. progress scores in 2024 and 2025, which have no KS1 baseline. Every published performance value for
+-- no code: e.g. progress scores in 2024 and 2025, which have no KS1 baseline. The information file's columns were
+-- renamed in the 2025-26 release (telig became published_eligible_pupil_number ...): both names are read. Every published performance value for
 -- the school-year is also in performance_measures, keyed "<breakdown topic> | <breakdown> | <subject> | <field>".
 insert into lake.dfe_ks2_schools
 with v as (
@@ -78,11 +79,11 @@ r as (
         max(case when breakdown_topic = 'Disadvantaged status' and breakdown in ('Not known to be disadvantaged', 'Disadvantaged all other') and subject = 'Reading, writing and maths' and field = 'higher_standard_pupil_percent' then value end) as not_disadvantaged_rwm_higher_pct,
         max(case when breakdown_topic like 'Average (%' and breakdown = '3 year average' and subject = 'Reading, writing and maths' and field = 'expected_standard_pupil_percent' then value end) as rwm_expected_pct_3yr_avg,
         max(case when breakdown_topic like 'Average (%' and breakdown = '3 year average' and subject = 'Reading, writing and maths' and field = 'higher_standard_pupil_percent' then value end) as rwm_higher_pct_3yr_avg,
-        max(case when breakdown_topic = 'School information' and field = 'telig' then replace(value, '%', '') end) as eligible_pupils,
-        max(case when breakdown_topic = 'School information' and field = 'tfsm6cla1a' then replace(value, '%', '') end) as disadvantaged_pupils,
-        max(case when breakdown_topic = 'School information' and field = 'ptfsm6cla1a' then replace(value, '%', '') end) as pct_disadvantaged,
-        max(case when breakdown_topic = 'School information' and field = 'psenelek' then replace(value, '%', '') end) as pct_sen,
-        max(case when breakdown_topic = 'School information' and field = 'totpups' then replace(value, '%', '') end) as pupils_on_roll,
+        max(case when breakdown_topic = 'School information' and field in ('telig', 'published_eligible_pupil_number') then replace(value, '%', '') end) as eligible_pupils,
+        max(case when breakdown_topic = 'School information' and field in ('tfsm6cla1a', 'count_key_stage_2_disadvantaged_pupils') then replace(value, '%', '') end) as disadvantaged_pupils,
+        max(case when breakdown_topic = 'School information' and field in ('ptfsm6cla1a', 'percent_key_stage_2_disadvantaged_pupils') then replace(value, '%', '') end) as pct_disadvantaged,
+        max(case when breakdown_topic = 'School information' and field in ('psenelek', 'percent_eligible_pupils_with_ehcp_or_sen_support') then replace(value, '%', '') end) as pct_sen,
+        max(case when breakdown_topic = 'School information' and field in ('totpups', 'total_count_pupils') then replace(value, '%', '') end) as pupils_on_roll,
         map_agg(case when breakdown_topic <> 'School information'
                      then concat(breakdown_topic, ' | ', breakdown, ' | ', subject, ' | ', field) end, value)
             filter (where breakdown_topic <> 'School information') as performance_measures,

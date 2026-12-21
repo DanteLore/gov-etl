@@ -11,13 +11,15 @@ Source: Explore Education Statistics, "Key stage 2 attainment"
                          "... - Schools (School information)": 2024 results, and 2023 for comparison
         2024-25-revised  "Key stage 2 institution level - Schools (performance)" and "(School information)":
                          2025 results, and 2023 and 2024 for comparison
-    A new revised release (2025-26 revised, due December 2026) is picked up by itself when the loader reruns.
+        2025-26-revised  "... - Schools (performance)" and "... - Schools (information)" (renamed columns): 2026
+                         results, and 2024 and 2025 for comparison
+    A new revised release (each December) is picked up when the loader reruns, unless its titles or columns change.
 
     Not available: school-level results for 2016-2019 and 2010-2015 were published only through the "Compare
     school and college performance" download service, which has been retired (its download page now redirects to
     gov.uk "Find and compare schools", and it refuses automated requests); they are not on EES. 2020 and 2021 had no
     KS2 assessments (COVID), and 2022 school-level results were not published. So the lake covers 2023 (from the
-    comparison columns of later releases, for schools still open), 2024 and 2025.
+    comparison columns of later releases, for schools still open), 2024, 2025 and 2026.
 
 Tables:
     s3://dantelore.data.incoming/dfe_ks2_schools_files/release=<release>/<file>   the EES data set ZIPs, byte for byte
@@ -58,10 +60,11 @@ CONTENT_API = "https://content.explore-education-statistics.service.gov.uk/api"
 PUBLICATION = "key-stage-2-attainment"
 USER_AGENT = {"User-Agent": "gov-etl data loader"}
 SQL_DIR = Path(__file__).parent
-DATASET = re.compile(r"institution(al)? level.*-\s*Schools \((performance|School information)\)", re.I)
+DATASET = re.compile(r"institution(al)? level.*-\s*Schools \((performance|(?:School )?information)\)", re.I)
 KEYS = ["time_period", "school_urn", "school_laestab", "school_name"]
 PERFORMANCE_KEYS = ["breakdown_topic", "breakdown", "subject"]
 SKIP = {"time_identifier", "geographic_level", "country_code", "country_name", "version"}
+PERFORMANCE_SKIP = {"old_la_code", "new_la_code", "la_name"}  # in the performance file from 2026; also in the information file
 BATCH = 500_000
 
 SCHEMA = pa.schema([("source_file", pa.string()), ("source_row", pa.int32()), ("time_period", pa.string()),
@@ -80,6 +83,11 @@ def get(url, **kwargs):
     r.raise_for_status()
 
 
+def kind_of(dataset):
+    """"performance" or "school information" (titled "(School information)" to 2025, "(information)" in 2026)."""
+    return "performance" if DATASET.search(dataset["title"])[2].lower() == "performance" else "school information"
+
+
 def releases():
     """[(slug, releaseVersionId, [data set dicts])] for releases with school-level data sets."""
     out = []
@@ -89,7 +97,7 @@ def releases():
         sets = [d for d in content["dataSets"] if DATASET.search(d["title"])]
         if not sets:
             continue
-        kinds = sorted(DATASET.search(d["title"])[2].lower() for d in sets)
+        kinds = sorted(kind_of(d) for d in sets)
         if kinds != ["performance", "school information"]:
             raise ValueError(f"{slug}: expected one performance and one school information data set, got "
                              f"{[d['title'] for d in sets]}")
@@ -114,7 +122,8 @@ def parse(name, raw, kind, writer):
     if missing:
         raise ValueError(f"{name}: missing columns {missing}")
     idx = {c: i for i, c in enumerate(header)}
-    measures = [c for c in header if c not in keys and c not in SKIP]
+    skip = SKIP | (PERFORMANCE_SKIP if kind == "performance" else set())
+    measures = [c for c in header if c not in keys and c not in skip]
     batch = {f.name: [] for f in SCHEMA}
     seen, years = set(), {}
     rows = values = 0
@@ -167,7 +176,7 @@ def load():
             out = tmp / f"{TABLE}_{release}.parquet"
             with pq.ParquetWriter(out, SCHEMA, compression="snappy") as writer:
                 for d in sets:
-                    kind = DATASET.search(d["title"])[2].lower()
+                    kind = kind_of(d)
                     raw = get(f"{CONTENT_API}/releases/{rv}/files", params={"fileIds": d["fileId"]}).content
                     zname = f"{kind.replace(' ', '_')}_{d['fileId']}.zip"
                     (tmp / zname).write_bytes(raw)
@@ -230,6 +239,9 @@ def quality_checks():
     twice = q("""select ks2_year, count(*) as lineages from (select ks2_year, lineage_id from lake.dfe_ks2_schools
                    where lineage_id is not null group by 1, 2 having count(*) > 1) group by 1 order by 1""")
     print_rows("Lineages with more than one URN in a year (e.g. a merger, or a converter not linked by urn_ac)", twice)
+    empty = [r["ks2_year"] for r in per_year if r["data_basis"] == "own_year_release" and not r["eligible_pupils"]]
+    if empty:
+        failures.append(f"no eligible pupils for {empty}: have the information file's columns been renamed?")
     dupes = q("select count(*) as n from (select ks2_year, urn from lake.dfe_ks2_schools group by 1, 2 having count(*) > 1)")
     print_rows("Duplicate (KS2 year, URN)", dupes)
     if dupes[0]["n"] != "0":

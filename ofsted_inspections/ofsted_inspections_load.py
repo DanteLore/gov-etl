@@ -247,11 +247,16 @@ def quality_checks():
     if dupes[0]["n"] != "0":
         failures.append("duplicate inspection numbers")
     inc = q(f"""select count(distinct inspection_number) as n from incoming.{TABLE}
-                where source_kind <> 'latest' and inspection_number is not null""")
+                where inspection_number is not null""")
     lake = q("select count(*) as n from lake.ofsted_inspections")
     print_rows("Distinct inspections: incoming vs lake", [{"incoming": inc[0]["n"], "lake": lake[0]["n"]}])
     if inc[0]["n"] != lake[0]["n"]:
         failures.append("lake inspections differ from distinct incoming inspection numbers")
+    print_rows("Inspections found only in a 'latest inspections' file", q("""
+        select source, count(*) as inspections, min(inspection_start_date) as first_start,
+               max(inspection_start_date) as last_start, min(publication_date) as first_published,
+               max(publication_date) as last_published
+        from lake.ofsted_inspections where source like 'latest-%' group by 1 order by 1"""))
     bad = q("""select count_if(inspection_start_date is null) as no_start, count_if(publication_date is null) as no_pub,
                       count_if(publication_date < inspection_start_date) as pub_before_start,
                       count_if(overall_effectiveness not between 1 and 4) as bad_grade

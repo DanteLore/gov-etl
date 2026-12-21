@@ -1,6 +1,9 @@
 -- lake.ofsted_inspections: one row per Ofsted inspection of a state-funded school (inspection number), from
 -- incoming.ofsted_inspections_values: the 2005-2015 and 2015-2019 files and every monthly "all inspections - year to
 -- date" file since 2019/20. An inspection in several files is taken from the latest one (published_by).
+-- An inspection in none of those is taken from a "latest inspections" file (the school's latest full inspection):
+-- the year-to-date files restart each autumn by inspection date, so a summer inspection whose report comes out in
+-- November is only there. Its URN, LAESTAB and school name are those given for the time of the inspection.
 --
 -- Judgements are kept as published, per grading scheme, in `judgements` (published field name -> value): grades
 -- 1-4 (1 outstanding, 2 good, 3 requires improvement / satisfactory, 4 inadequate), 9 = no judgement, 8 = does not
@@ -18,10 +21,33 @@ with rows_ as (
     where source_kind <> 'latest' and inspection_number is not null
     group by 1, 2, 3, 4, 5, 6, 7
 ),
+ytd_fields as (
+    select distinct field from incoming.ofsted_inspections_values where source_kind = 'year_to_date'
+),
+latest_full as (  -- only the fields describing the latest full inspection, i.e. those the year-to-date files share
+    select v.source, v.source_kind, v.published_by, v.source_file, v.source_row, v.urn, v.inspection_number,
+           map_agg(v.field, regexp_replace(v.value, '^0?([0-9])/01/1900$', '$1')) filter (where f.field is not null) as m,
+           max(if(v.field = 'URN at time of latest full inspection', nullif(v.value, 'NULL'))) as urn_then,
+           max(if(v.field = 'LAESTAB at time of latest full inspection', nullif(v.value, 'NULL'))) as laestab_then,
+           max(if(v.field = 'School name at time of latest full inspection', nullif(v.value, 'NULL'))) as name_then
+    from incoming.ofsted_inspections_values v
+    left join ytd_fields f on f.field = v.field
+    where v.source_kind = 'latest' and v.inspection_number is not null
+      and v.inspection_number not in (select inspection_number from rows_)
+    group by 1, 2, 3, 4, 5, 6, 7
+),
+all_rows as (
+    select * from rows_
+    union all
+    select source, source_kind, published_by, source_file, source_row, coalesce(urn_then, urn), inspection_number,
+           map_concat(m, map_filter(map(array['LAESTAB', 'School name'], array[laestab_then, name_then]),
+                                    (k, v) -> v is not null))
+    from latest_full
+),
 picked as (
     select * from (
         select r.*, row_number() over (partition by inspection_number order by published_by desc, source desc) as rn
-        from rows_ r
+        from all_rows r
     ) where rn = 1
 ),
 latest as (  -- open schools whose latest inspections were of another URN
